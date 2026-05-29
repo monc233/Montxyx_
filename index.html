@@ -3,325 +3,486 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Premium Quint Tom Simulator</title>
+    <title>Premium Quint Tom Simulator Pro HD</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <!-- FontAwesome untuk ikon instrumen musik berkualitas tinggi -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
         body {
             font-family: 'Montserrat', sans-serif;
-            background: radial-gradient(circle at center, #18191d 0%, #060709 100%);
+            background: radial-gradient(circle at center, #1b1d22 0%, #08090a 100%);
             overflow: hidden;
         }
-        
-        .mono-font {
-            font-family: 'Share Tech Mono', monospace;
+
+        /* Desain Latar Belakang Panggung Logam Mengkilap */
+        .stage-backdrop {
+            background-image: 
+                radial-gradient(circle at 50% 30%, rgba(230, 90, 10, 0.08) 0%, transparent 60%),
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 30px 30px, 30px 30px;
         }
 
-        /* Desain Shell Drum 3D Chrome Mewah sesuai gambar image_f0fb66.jpg */
-        .drum-rim {
+        /* Desain Chrome Shell & Rim Drum 3D Mengkilap Premium */
+        .drum-rim-3d {
+            position: relative;
+            background: conic-gradient(
+                from 0deg,
+                #222 0%, #aaa 10%, #fff 15%, #555 25%, 
+                #111 35%, #fff 45%, #999 55%, #111 65%, 
+                #fff 75%, #444 85%, #888 95%, #222 100%
+            );
+            border: 4px solid #1a1a1a;
             box-shadow: 
-                0 15px 35px rgba(0, 0, 0, 0.8),
-                inset 0 4px 8px rgba(255, 255, 255, 0.4),
-                inset 0 -6px 10px rgba(0, 0, 0, 0.9);
-            border: 6px solid #4f5156;
-            background: linear-gradient(135deg, #1f2126 0%, #0a0b0d 100%);
-            transition: transform 0.05s ease-out, border-color 0.05s ease-out;
+                0 25px 45px rgba(0, 0, 0, 0.85),
+                inset 0 4px 12px rgba(255, 255, 255, 0.6),
+                inset 0 -8px 16px rgba(0, 0, 0, 0.95),
+                0 0 35px rgba(230, 90, 10, 0.05);
+            transition: transform 0.04s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        /* Membran drum transparan gelap */
-        .drum-head {
-            background: radial-gradient(circle, rgba(55,58,66,0.85) 0%, rgba(15,16,18,0.98) 85%, rgba(5,5,6,1) 100%);
-            box-shadow: inset 0 0 25px rgba(0,0,0,0.95);
-            transition: all 0.05s ease-out;
+        /* Membran drum reflektif semi-transparan premium */
+        .drum-head-3d {
+            background: radial-gradient(circle at 35% 35%, rgba(60, 65, 75, 0.85) 0%, rgba(15, 17, 20, 0.98) 75%, rgba(2, 3, 4, 1) 100%);
+            box-shadow: 
+                inset 0 0 30px rgba(0,0,0,0.98),
+                inset 0 4px 6px rgba(255,255,255,0.1);
+            transition: all 0.04s ease-out;
+            position: relative;
+            overflow: hidden;
         }
 
-        /* Animasi Efek Hantaman Drum */
-        .drum-active .drum-head {
-            background: radial-gradient(circle, rgba(160,170,190,0.9) 0%, rgba(45,48,55,0.95) 70%, rgba(10,11,12,1) 100%);
-            box-shadow: inset 0 0 40px rgba(230, 90, 10, 0.8);
+        /* Refleksi kilau cahaya pada membran drum */
+        .drum-head-3d::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.4) 100%);
+            pointer-events: none;
+            border-radius: 50%;
         }
 
-        .drum-active .drum-rim {
-            border-color: #e65a0a;
-            box-shadow: 0 0 30px rgba(230, 90, 10, 0.7);
-            transform: scale(0.96) translateY(3px);
+        /* Ring peredam pinstripe hitam legendaris Remo */
+        .remo-ring {
+            position: absolute;
+            inset: 7%;
+            border: 1.5px solid rgba(0, 0, 0, 0.85);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        .remo-ring-outer {
+            position: absolute;
+            inset: 4%;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            pointer-events: none;
         }
 
-        /* Batang penyangga chrome (Tension Rods) */
-        .tension-rod {
+        /* Animasi Hantaman Aktif */
+        .drum-active .drum-head-3d {
+            background: radial-gradient(circle at 50% 50%, rgba(160, 180, 210, 0.95) 0%, rgba(35, 38, 45, 0.98) 65%, rgba(5, 6, 8, 1) 100%);
+            box-shadow: 
+                inset 0 0 45px rgba(230, 90, 10, 0.9),
+                0 0 25px rgba(230, 90, 10, 0.35);
+            transform: scale(0.98);
+        }
+
+        .drum-active {
+            transform: scale(0.96) translateY(4px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.9);
+        }
+
+        /* Animasi Getaran Membran (Vibration Wave) */
+        @keyframes ripple {
+            0% { transform: scale(0.92); opacity: 0.8; }
+            50% { transform: scale(1.04); opacity: 0.4; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+
+        .ripple-effect {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(230,90,10,0.4) 0%, transparent 70%);
+            pointer-events: none;
+            animation: ripple 0.15s ease-out;
+        }
+
+        /* Batang Tension Rod Chrome Radial */
+        .rod-lug {
             position: absolute;
             width: 8px;
-            height: 15px;
-            background: linear-gradient(to right, #ffffff, #a0a5b0, #505560);
+            height: 18px;
+            background: linear-gradient(to right, #ffffff 0%, #888888 50%, #444444 100%);
             border-radius: 2px;
-            box-shadow: 0 3px 5px rgba(0,0,0,0.6);
+            border: 1px solid #222;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.7);
             z-index: 10;
         }
 
-        /* Kerangka besi harness penghubung */
-        .harness-bar {
-            background: linear-gradient(to bottom, #111215, #2c2f35, #08090a);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.7);
+        /* Kerangka Besi/Harness Penghubung */
+        .metallic-harness-bar {
+            background: linear-gradient(to bottom, #090a0c 0%, #2a2d35 30%, #4e535e 50%, #15171a 80%, #030304 100%);
+            box-shadow: 
+                0 15px 30px rgba(0,0,0,0.9),
+                inset 0 1px 3px rgba(255,255,255,0.4);
         }
 
         /* Stik Drum Virtual */
-        .drumstick {
+        .stick-wood {
             position: absolute;
-            width: 8px;
-            height: 130px;
-            background: linear-gradient(to bottom, #dfc49f, #9c6c3e);
-            border-radius: 4px;
+            width: 10px;
+            height: 160px;
+            background: linear-gradient(to bottom, #f3d4b1 0%, #ca9661 70%, #85552b 100%);
+            border-radius: 5px;
             pointer-events: none;
             opacity: 0;
             transform-origin: bottom center;
             z-index: 50;
-            box-shadow: 3px 6px 12px rgba(0,0,0,0.6);
-            transition: opacity 0.05s ease, transform 0.05s ease;
+            box-shadow: 5px 15px 25px rgba(0,0,0,0.85);
+            transition: opacity 0.05s ease;
         }
 
-        .drumstick::before {
+        .stick-wood::before {
             content: '';
             position: absolute;
             top: -12px;
-            left: -3px;
+            left: -2px;
             width: 14px;
             height: 14px;
-            background: #fafafa;
+            background: #fdfdfd;
             border-radius: 50%;
-            box-shadow: inset 0 1px 3px rgba(255,255,255,0.9);
+            box-shadow: inset -1px -1px 3px rgba(0,0,0,0.3), 0 0 10px rgba(255,255,255,0.8);
         }
 
-        /* Mengubah tampilan slider agar modern */
+        /* Custom Input Range */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #18191c;
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+            border: 1px solid #2e3035;
+        }
+
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             height: 18px;
             width: 18px;
             border-radius: 50%;
-            background: #e65a0a;
+            background: radial-gradient(circle, #e65a0a 0%, #aa3a00 100%);
             cursor: pointer;
-            box-shadow: 0 0 12px rgba(230, 90, 10, 0.8);
+            box-shadow: 0 0 10px rgba(230, 90, 10, 0.8), inset 0 2px 4px rgba(255,255,255,0.4);
+            border: 1.5px solid #fff;
+            transition: transform 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
         }
     </style>
 </head>
-<body class="flex flex-col items-center justify-between min-h-screen p-4 md:p-8 select-none text-white">
+<body class="flex flex-col items-center justify-between min-h-screen p-4 md:p-6 select-none text-white stage-backdrop">
 
-    <!-- Sound Unlock Banner (Sangat penting karena proteksi browser modern) -->
-    <div id="unlock-banner" class="fixed inset-0 bg-black/90 flex flex-col items-center justify-center z-[100] transition-opacity duration-500">
-        <div class="bg-zinc-900 border border-orange-500/30 p-8 rounded-3xl text-center max-w-md mx-4 shadow-2xl flex flex-col items-center">
-            <div class="w-20 h-20 bg-orange-500/10 text-orange-500 rounded-full flex items-center justify-center text-4xl mb-6 animate-bounce">
+    <!-- Sound Unlock Banner (Proteksi Autoplay) -->
+    <div id="unlock-banner" class="fixed inset-0 bg-black/95 flex flex-col items-center justify-center z-[100] transition-all duration-700">
+        <div class="bg-zinc-900/90 border border-orange-500/30 p-10 rounded-[35px] text-center max-w-lg mx-4 shadow-2xl backdrop-blur-xl flex flex-col items-center">
+            <div class="w-24 h-24 bg-gradient-to-tr from-orange-600 to-red-600 text-white rounded-full flex items-center justify-center text-4xl mb-6 shadow-lg shadow-orange-500/30 animate-pulse">
                 <i class="fa-solid fa-drum"></i>
             </div>
-            <h1 class="text-2xl font-extrabold tracking-wider mb-2 text-white">QUINT TOM SIMULATOR</h1>
-            <p class="text-zinc-400 text-sm mb-6 leading-relaxed">
-                Ketuk tombol di bawah untuk mengaktifkan mesin suara drum marching band dan mulai bermain!
+            <h1 class="text-3xl font-black tracking-widest mb-3 text-transparent bg-clip-text bg-gradient-to-r from-white via-orange-400 to-orange-600 font-sans">QUINT TOM PRO HD</h1>
+            <p class="text-zinc-400 text-sm mb-8 leading-relaxed">
+                Sentuh tombol di bawah untuk mengaktifkan mesin instrumen sintesis audio definisi tinggi dan mulai bermain!
             </p>
-            <button onclick="unlockAudio()" class="px-8 py-4 bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white font-bold tracking-widest rounded-xl shadow-lg shadow-orange-950/50 transition-all transform hover:scale-105 active:scale-95 text-lg">
+            <button onclick="unlockAudio()" class="px-10 py-5 bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white font-extrabold tracking-widest rounded-2xl shadow-xl shadow-orange-950/70 transition-all transform hover:scale-105 active:scale-95 text-lg">
                 <i class="fa-solid fa-circle-play mr-2"></i> MULAI MAIN
             </button>
         </div>
     </div>
 
-    <!-- Header Section -->
-    <header class="w-full max-w-5xl flex flex-col sm:flex-row justify-between items-center gap-4 border-b border-zinc-800/60 pb-4 z-10">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 bg-orange-600 rounded-xl flex items-center justify-center shadow-lg shadow-orange-900/30">
-                <i class="fa-solid fa-drum text-lg"></i>
+    <!-- Header Controls -->
+    <header class="w-full max-w-5xl flex flex-col lg:flex-row justify-between items-center gap-4 border-b border-zinc-800/80 pb-5 z-10">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-gradient-to-tr from-orange-600 to-orange-500 rounded-2xl flex items-center justify-center shadow-lg shadow-orange-900/40">
+                <i class="fa-solid fa-drum text-xl text-black"></i>
             </div>
             <div>
-                <h2 class="text-lg font-extrabold tracking-widest text-zinc-100">QUINT TOM <span class="text-orange-500">PRO</span></h2>
-                <p class="text-[10px] text-zinc-500 tracking-wider uppercase">Marching Tenors Virtual Simulator</p>
+                <h2 class="text-xl font-black tracking-widest text-zinc-100 font-sans">QUINT TOM <span class="text-orange-500">PRO HD</span></h2>
+                <p class="text-[10px] text-zinc-500 font-bold tracking-widest uppercase">Marching Tenors Professional Synthesizer</p>
             </div>
         </div>
 
-        <div class="flex items-center gap-4">
-            <!-- Panel Tuning Nada -->
-            <div class="flex items-center gap-3 bg-zinc-900/80 px-4 py-2 rounded-xl border border-zinc-800">
-                <span class="text-xs text-zinc-400 font-bold tracking-wide"><i class="fa-solid fa-sliders mr-1 text-orange-500"></i> Pitch Shift:</span>
-                <input type="range" id="pitch-shift" min="0.5" max="1.5" step="0.1" value="1.0" class="w-24 h-1 bg-zinc-700 rounded-lg appearance-none cursor-pointer">
-                <span id="pitch-val" class="text-xs text-orange-500 font-bold mono-font">1.0x</span>
+        <!-- Panel Kontrol Audio Profesional -->
+        <div class="flex flex-wrap items-center justify-center gap-4 md:gap-6 bg-zinc-900/55 px-6 py-3 rounded-2xl border border-zinc-800/70 backdrop-blur-md">
+            
+            <!-- Pitch/Tuning Shift -->
+            <div class="flex items-center gap-3">
+                <span class="text-xs text-zinc-400 font-extrabold tracking-wider"><i class="fa-solid fa-sliders text-orange-500 mr-1.5"></i> TUNING:</span>
+                <input type="range" id="pitch-shift" min="0.6" max="1.4" step="0.05" value="1.0" class="w-24">
+                <span id="pitch-val" class="text-xs text-orange-500 font-bold font-mono min-w-[32px]">1.0x</span>
             </div>
 
-            <!-- Kontrol Volume Master -->
-            <div class="flex items-center gap-2 bg-zinc-900/80 px-4 py-2 rounded-xl border border-zinc-800">
+            <!-- Reverb / Lingkungan Lapangan -->
+            <div class="flex items-center gap-3 border-l border-zinc-800/80 pl-4 md:pl-6">
+                <span class="text-xs text-zinc-400 font-extrabold tracking-wider"><i class="fa-solid fa-mountain-sun text-orange-500 mr-1.5"></i> RUANG:</span>
+                <select id="reverb-env" class="bg-zinc-950 border border-zinc-800 text-xs text-orange-500 font-bold rounded-lg px-2.5 py-1 outline-none cursor-pointer">
+                    <option value="stadium">🏟️ Stadium</option>
+                    <option value="hall">🏢 Gym/Hall</option>
+                    <option value="dry">🎯 Dry Field</option>
+                </select>
+            </div>
+
+            <!-- Muffle / Redaman Sound Ring -->
+            <div class="flex items-center gap-3 border-l border-zinc-800/80 pl-4 md:pl-6">
+                <span class="text-xs text-zinc-400 font-extrabold tracking-wider"><i class="fa-solid fa-compact-disc text-orange-500 mr-1.5"></i> MUFFLE:</span>
+                <input type="range" id="muffle-control" min="0.1" max="1.5" step="0.1" value="0.8" class="w-20">
+            </div>
+
+            <!-- Master Volume -->
+            <div class="flex items-center gap-2 border-l border-zinc-800/80 pl-4 md:pl-6">
                 <button onclick="toggleMute()" id="mute-btn" class="text-zinc-400 hover:text-white transition-colors">
                     <i id="volume-icon" class="fa-solid fa-volume-high text-sm"></i>
                 </button>
-                <input type="range" id="master-volume" min="0" max="1" step="0.05" value="0.8" class="w-16 h-1 bg-zinc-700 rounded-lg appearance-none cursor-pointer">
+                <input type="range" id="master-volume" min="0" max="1.5" step="0.05" value="1.0" class="w-16">
             </div>
         </div>
     </header>
 
     <!-- Main Interactive Area -->
-    <main class="w-full max-w-5xl my-auto py-10 flex flex-col items-center justify-center relative">
+    <main class="w-full max-w-5xl my-auto py-8 md:py-14 flex flex-col items-center justify-center relative">
         
         <!-- Wadah Stik Drum Virtual -->
-        <div id="stick-left" class="drumstick"></div>
-        <div id="stick-right" class="drumstick"></div>
+        <div id="stick-left" class="stick-wood"></div>
+        <div id="stick-right" class="stick-wood"></div>
 
-        <!-- Kerangka Besi Harness di Belakang Drum -->
-        <div class="absolute w-[80%] h-4 harness-bar rounded-full top-[52%] left-1/2 -translate-x-1/2 z-0 opacity-80 flex justify-between px-10">
-            <div class="w-4 h-12 -mt-4 bg-zinc-700 border-x border-zinc-900 rounded-sm"></div>
-            <div class="w-4 h-12 -mt-4 bg-zinc-700 border-x border-zinc-900 rounded-sm"></div>
-            <div class="w-4 h-12 -mt-4 bg-zinc-700 border-x border-zinc-900 rounded-sm"></div>
+        <!-- Kerangka Besi / Bracket Penghubung Logam di Belakang Drum -->
+        <div class="absolute w-[86%] h-6 metallic-harness-bar rounded-full top-[54%] left-1/2 -translate-x-1/2 z-0 opacity-90 flex justify-between px-16 border border-zinc-700/30">
+            <div class="w-6 h-14 -mt-4 bg-gradient-to-b from-zinc-800 to-black border border-zinc-900 rounded shadow-md"></div>
+            <div class="w-6 h-14 -mt-4 bg-gradient-to-b from-zinc-800 to-black border border-zinc-900 rounded shadow-md"></div>
+            <div class="w-6 h-14 -mt-4 bg-gradient-to-b from-zinc-800 to-black border border-zinc-900 rounded shadow-md"></div>
         </div>
 
-        <!-- Quint Drum Kit Layout (Posisinya disamakan dengan gambar) -->
-        <div class="relative w-full aspect-[21/9] max-w-4xl mx-auto flex items-center justify-center">
+        <!-- Quint Drum Kit Arc Layout -->
+        <div class="relative w-full aspect-[22/10] max-w-4xl mx-auto flex items-center justify-center">
             
-            <!-- TOM 1: Far Left (Z) - Suara Low Left (Besar) -->
-            <div id="tom-z" onclick="triggerTom('z')" class="absolute left-[2%] bottom-[10%] w-[25%] aspect-square rounded-full drum-rim flex items-center justify-center z-10 cursor-pointer active:scale-95">
-                <div class="w-[92%] h-[92%] rounded-full drum-head flex flex-col items-center justify-center relative">
-                    <div class="text-center opacity-25 scale-75 select-none pointer-events-none mb-2">
-                        <div class="text-[8px] tracking-widest font-bold">REMO</div>
-                        <div class="text-[6px] tracking-wider">WEATHERKING</div>
+            <!-- TOM 1: Far Left (Z) - 14" (Bass) -->
+            <div id="tom-z" onclick="triggerTom('z')" class="absolute left-[1%] bottom-[5%] w-[25%] aspect-square rounded-full drum-rim-3d flex items-center justify-center z-10 cursor-pointer">
+                <div class="w-[92%] h-[92%] rounded-full drum-head-3d flex flex-col items-center justify-center">
+                    <div class="remo-ring-outer"></div>
+                    <div class="remo-ring"></div>
+                    <div class="text-center opacity-[0.22] scale-90 select-none pointer-events-none mb-2">
+                        <div class="text-[9px] tracking-widest font-extrabold text-white">REMO</div>
+                        <div class="text-[6px] tracking-widest text-zinc-400">PINSTRIPE</div>
                     </div>
-                    <span class="mono-font font-bold text-2xl text-white/40">Z</span>
-                    <!-- Tension Rods / Baut Chrome -->
-                    <div class="tension-rod top-2 left-1/2 -translate-x-1/2"></div>
-                    <div class="tension-rod bottom-2 left-1/2 -translate-x-1/2"></div>
-                    <div class="tension-rod left-2 top-1/2 -translate-y-1/2"></div>
-                    <div class="tension-rod right-2 top-1/2 -translate-y-1/2"></div>
+                    <span class="text-orange-500/20 font-black text-4xl tracking-tighter">Z</span>
+                    <!-- Rod Lugs Chrome di sekeliling drum -->
+                    <div class="rod-lug top-[-4px] left-[50%] -translate-x-1/2"></div>
+                    <div class="rod-lug bottom-[-4px] left-[50%] -translate-x-1/2"></div>
+                    <div class="rod-lug left-[-4px] top-[50%] -translate-y-1/2"></div>
+                    <div class="rod-lug right-[-4px] top-[50%] -translate-y-1/2"></div>
                 </div>
             </div>
 
-            <!-- TOM 2: Inner Left (S) - Suara High Left (Sedang) -->
-            <div id="tom-s" onclick="triggerTom('s')" class="absolute left-[25%] top-[8%] w-[19%] aspect-square rounded-full drum-rim flex items-center justify-center z-20 cursor-pointer active:scale-95">
-                <div class="w-[91%] h-[91%] rounded-full drum-head flex flex-col items-center justify-center relative">
-                    <div class="text-center opacity-20 scale-50 select-none pointer-events-none mb-1">
-                        <div class="text-[8px] tracking-widest font-bold">REMO</div>
+            <!-- TOM 2: Inner Left (S) - 10" (Mid-High) -->
+            <div id="tom-s" onclick="triggerTom('s')" class="absolute left-[24%] top-[6%] w-[19%] aspect-square rounded-full drum-rim-3d flex items-center justify-center z-20 cursor-pointer">
+                <div class="w-[91%] h-[91%] rounded-full drum-head-3d flex flex-col items-center justify-center">
+                    <div class="remo-ring-outer"></div>
+                    <div class="remo-ring"></div>
+                    <div class="text-center opacity-[0.18] scale-[0.65] select-none pointer-events-none mb-1">
+                        <div class="text-[9px] tracking-widest font-extrabold text-white">REMO</div>
                     </div>
-                    <span class="mono-font font-bold text-xl text-white/40">S</span>
-                    <div class="tension-rod top-2 left-1/2 -translate-x-1/2"></div>
-                    <div class="tension-rod bottom-2 left-1/2 -translate-x-1/2"></div>
-                    <div class="tension-rod left-2 top-1/2 -translate-y-1/2"></div>
-                    <div class="tension-rod right-2 top-1/2 -translate-y-1/2"></div>
+                    <span class="text-orange-500/25 font-black text-2xl tracking-tighter">S</span>
+                    <div class="rod-lug top-[-4px] left-[50%] -translate-x-1/2"></div>
+                    <div class="rod-lug bottom-[-4px] left-[50%] -translate-x-1/2"></div>
+                    <div class="rod-lug left-[-4px] top-[50%] -translate-y-1/2"></div>
+                    <div class="rod-lug right-[-4px] top-[50%] -translate-y-1/2"></div>
                 </div>
             </div>
 
-            <!-- TOM 3 / SPOCK: Center Bottom (X) - Suara Paling Kecil (Paling Tinggi) -->
-            <div id="tom-x" onclick="triggerTom('x')" class="absolute left-1/2 bottom-[2%] -translate-x-1/2 w-[16%] aspect-square rounded-full drum-rim flex items-center justify-center z-30 cursor-pointer active:scale-95">
-                <div class="w-[90%] h-[90%] rounded-full drum-head flex flex-col items-center justify-center relative">
-                    <div class="text-center opacity-15 scale-[0.4] select-none pointer-events-none">
-                        <div class="text-[8px] tracking-widest font-bold">REMO</div>
+            <!-- TOM 3 / SPOCK: Center Bottom (X) - 6" (Soprano) -->
+            <div id="tom-x" onclick="triggerTom('x')" class="absolute left-1/2 bottom-[3%] -translate-x-1/2 w-[15%] aspect-square rounded-full drum-rim-3d flex items-center justify-center z-30 cursor-pointer">
+                <div class="w-[90%] h-[90%] rounded-full drum-head-3d flex flex-col items-center justify-center">
+                    <div class="remo-ring-outer"></div>
+                    <div class="remo-ring"></div>
+                    <div class="text-center opacity-[0.14] scale-[0.45] select-none pointer-events-none">
+                        <div class="text-[9px] tracking-widest font-extrabold text-white">REMO</div>
                     </div>
-                    <span class="mono-font font-bold text-lg text-white/40">X</span>
-                    <div class="tension-rod top-1.5 left-1/2 -translate-x-1/2"></div>
-                    <div class="tension-rod bottom-1.5 left-1/2 -translate-x-1/2"></div>
-                    <div class="tension-rod left-1.5 top-1/2 -translate-y-1/2"></div>
-                    <div class="tension-rod right-1.5 top-1/2 -translate-y-1/2"></div>
+                    <span class="text-orange-500/30 font-black text-xl tracking-tighter">X</span>
+                    <div class="rod-lug top-[-4px] left-[50%] -translate-x-1/2"></div>
+                    <div class="rod-lug bottom-[-4px] left-[50%] -translate-x-1/2"></div>
+                    <div class="rod-lug left-[-4px] top-[50%] -translate-y-1/2"></div>
+                    <div class="rod-lug right-[-4px] top-[50%] -translate-y-1/2"></div>
                 </div>
             </div>
 
-            <!-- TOM 4: Inner Right (D) - Suara High Right (Sedang) -->
-            <div id="tom-d" onclick="triggerTom('d')" class="absolute right-[25%] top-[8%] w-[19%] aspect-square rounded-full drum-rim flex items-center justify-center z-20 cursor-pointer active:scale-95">
-                <div class="w-[91%] h-[91%] rounded-full drum-head flex flex-col items-center justify-center relative">
-                    <div class="text-center opacity-20 scale-50 select-none pointer-events-none mb-1">
-                        <div class="text-[8px] tracking-widest font-bold">REMO</div>
+            <!-- TOM 4: Inner Right (D) - 12" (Mid) -->
+            <div id="tom-d" onclick="triggerTom('d')" class="absolute right-[24%] top-[6%] w-[19%] aspect-square rounded-full drum-rim-3d flex items-center justify-center z-20 cursor-pointer">
+                <div class="w-[91%] h-[91%] rounded-full drum-head-3d flex flex-col items-center justify-center">
+                    <div class="remo-ring-outer"></div>
+                    <div class="remo-ring"></div>
+                    <div class="text-center opacity-[0.18] scale-[0.65] select-none pointer-events-none mb-1">
+                        <div class="text-[9px] tracking-widest font-extrabold text-white">REMO</div>
                     </div>
-                    <span class="mono-font font-bold text-xl text-white/40">D</span>
-                    <div class="tension-rod top-2 left-1/2 -translate-x-1/2"></div>
-                    <div class="tension-rod bottom-2 left-1/2 -translate-x-1/2"></div>
-                    <div class="tension-rod left-2 top-1/2 -translate-y-1/2"></div>
-                    <div class="tension-rod right-2 top-1/2 -translate-y-1/2"></div>
+                    <span class="text-orange-500/25 font-black text-2xl tracking-tighter">D</span>
+                    <div class="rod-lug top-[-4px] left-[50%] -translate-x-1/2"></div>
+                    <div class="rod-lug bottom-[-4px] left-[50%] -translate-x-1/2"></div>
+                    <div class="rod-lug left-[-4px] top-[50%] -translate-y-1/2"></div>
+                    <div class="rod-lug right-[-4px] top-[50%] -translate-y-1/2"></div>
                 </div>
             </div>
 
-            <!-- TOM 5: Far Right (C) - Suara Low Right (Besar) -->
-            <div id="tom-c" onclick="triggerTom('c')" class="absolute right-[2%] bottom-[10%] w-[25%] aspect-square rounded-full drum-rim flex items-center justify-center z-10 cursor-pointer active:scale-95">
-                <div class="w-[92%] h-[92%] rounded-full drum-head flex flex-col items-center justify-center relative">
-                    <div class="text-center opacity-25 scale-75 select-none pointer-events-none mb-2">
-                        <div class="text-[8px] tracking-widest font-bold">REMO</div>
-                        <div class="text-[6px] tracking-wider">WEATHERKING</div>
+            <!-- TOM 5: Far Right (C) - 13" (Bass-Mid) -->
+            <div id="tom-c" onclick="triggerTom('c')" class="absolute right-[1%] bottom-[5%] w-[25%] aspect-square rounded-full drum-rim-3d flex items-center justify-center z-10 cursor-pointer">
+                <div class="w-[92%] h-[92%] rounded-full drum-head-3d flex flex-col items-center justify-center">
+                    <div class="remo-ring-outer"></div>
+                    <div class="remo-ring"></div>
+                    <div class="text-center opacity-[0.22] scale-90 select-none pointer-events-none mb-2">
+                        <div class="text-[9px] tracking-widest font-extrabold text-white">REMO</div>
+                        <div class="text-[6px] tracking-widest text-zinc-400">PINSTRIPE</div>
                     </div>
-                    <span class="mono-font font-bold text-2xl text-white/40">C</span>
-                    <div class="tension-rod top-2 left-1/2 -translate-x-1/2"></div>
-                    <div class="tension-rod bottom-2 left-1/2 -translate-x-1/2"></div>
-                    <div class="tension-rod left-2 top-1/2 -translate-y-1/2"></div>
-                    <div class="tension-rod right-2 top-1/2 -translate-y-1/2"></div>
+                    <span class="text-orange-500/20 font-black text-4xl tracking-tighter">C</span>
+                    <div class="rod-lug top-[-4px] left-[50%] -translate-x-1/2"></div>
+                    <div class="rod-lug bottom-[-4px] left-[50%] -translate-x-1/2"></div>
+                    <div class="rod-lug left-[-4px] top-[50%] -translate-y-1/2"></div>
+                    <div class="rod-lug right-[-4px] top-[50%] -translate-y-1/2"></div>
                 </div>
             </div>
 
         </div>
     </main>
 
-    <!-- Interactive Key Assist -->
-    <footer class="w-full max-w-4xl flex flex-col items-center gap-6 z-10">
+    <!-- Bottom Dashboard / Hints -->
+    <footer class="w-full max-w-4xl flex flex-col items-center gap-5 z-10">
         
-        <!-- Grid Tombol Panduan sesuai permintaan -->
-        <div class="grid grid-cols-5 gap-3 sm:gap-6 w-full max-w-2xl px-4">
-            <div class="bg-zinc-900/60 border border-zinc-800 rounded-xl p-3 flex flex-col items-center shadow-lg">
-                <span class="mono-font font-extrabold text-xl text-orange-500">Z</span>
-                <span class="text-[9px] text-zinc-500 font-semibold tracking-wider mt-1 text-center">LOW LEFT</span>
+        <!-- Grid Tombol Panduan Modern -->
+        <div class="grid grid-cols-5 gap-3 md:gap-5 w-full max-w-xl px-4">
+            <div class="bg-zinc-900/40 border border-zinc-800 rounded-2xl p-3 flex flex-col items-center shadow-lg backdrop-blur">
+                <span class="font-black text-2xl text-orange-500">Z</span>
+                <span class="text-[8px] text-zinc-500 font-bold tracking-widest mt-1 text-center">LOW LEFT</span>
             </div>
-            <div class="bg-zinc-900/60 border border-zinc-800 rounded-xl p-3 flex flex-col items-center shadow-lg">
-                <span class="mono-font font-extrabold text-xl text-orange-500">S</span>
-                <span class="text-[9px] text-zinc-500 font-semibold tracking-wider mt-1 text-center">HIGH LEFT</span>
+            <div class="bg-zinc-900/40 border border-zinc-800 rounded-2xl p-3 flex flex-col items-center shadow-lg backdrop-blur">
+                <span class="font-black text-2xl text-orange-500">S</span>
+                <span class="text-[8px] text-zinc-500 font-bold tracking-widest mt-1 text-center">HIGH LEFT</span>
             </div>
-            <div class="bg-zinc-900/60 border border-zinc-800 rounded-xl p-3 flex flex-col items-center shadow-lg">
-                <span class="mono-font font-extrabold text-xl text-orange-500">X</span>
-                <span class="text-[9px] text-zinc-500 font-semibold tracking-wider mt-1 text-center">SMALLEST</span>
+            <div class="bg-zinc-900/40 border border-zinc-800 rounded-2xl p-3 flex flex-col items-center shadow-lg backdrop-blur">
+                <span class="font-black text-2xl text-orange-500">X</span>
+                <span class="text-[8px] text-zinc-500 font-bold tracking-widest mt-1 text-center">SMALLEST</span>
             </div>
-            <div class="bg-zinc-900/60 border border-zinc-800 rounded-xl p-3 flex flex-col items-center shadow-lg">
-                <span class="mono-font font-extrabold text-xl text-orange-500">D</span>
-                <span class="text-[9px] text-zinc-500 font-semibold tracking-wider mt-1 text-center">HIGH RIGHT</span>
+            <div class="bg-zinc-900/40 border border-zinc-800 rounded-2xl p-3 flex flex-col items-center shadow-lg backdrop-blur">
+                <span class="font-black text-2xl text-orange-500">D</span>
+                <span class="text-[8px] text-zinc-500 font-bold tracking-widest mt-1 text-center">HIGH RIGHT</span>
             </div>
-            <div class="bg-zinc-900/60 border border-zinc-800 rounded-xl p-3 flex flex-col items-center shadow-lg">
-                <span class="mono-font font-extrabold text-xl text-orange-500">C</span>
-                <span class="text-[9px] text-zinc-500 font-semibold tracking-wider mt-1 text-center">LOW RIGHT</span>
+            <div class="bg-zinc-900/40 border border-zinc-800 rounded-2xl p-3 flex flex-col items-center shadow-lg backdrop-blur">
+                <span class="font-black text-2xl text-orange-500">C</span>
+                <span class="text-[8px] text-zinc-500 font-bold tracking-widest mt-1 text-center">LOW RIGHT</span>
             </div>
         </div>
 
-        <div class="text-center text-xs text-zinc-400 tracking-wide bg-zinc-950/40 py-2.5 px-6 rounded-full border border-zinc-800/40 mb-2">
-            <i class="fa-regular fa-keyboard mr-1.5 text-orange-600 animate-pulse"></i> Tekan tombol keyboard <strong class="text-orange-500">Z, S, X, D, C</strong> atau ketuk drum langsung di layar.
+        <div class="text-center text-xs text-zinc-400 tracking-wider bg-zinc-950/60 py-2.5 px-6 rounded-full border border-zinc-800/60">
+            <i class="fa-regular fa-keyboard mr-1.5 text-orange-500 animate-pulse"></i> Gunakan Keyboard <strong class="text-orange-400">Z, S, X, D, C</strong> atau ketuk langsung di layar.
         </div>
     </footer>
 
     <script>
-        // Konfigurasi Web Audio API
+        // Setup Web Audio API
         let audioCtx = null;
         let masterGain = null;
         let isMuted = false;
+        
+        // Node Reverb untuk Stadium & Hall Effect
+        let reverbNode = null;
+        let reverbDryNode = null;
+        let reverbWetNode = null;
 
-        // Pemetaan keyboard & frekuensi nyata marching quint tom
+        // Pemetaan keyboard, frekuensi fundamental asli, dan panning stereo
         const tomMapping = {
-            'z': { id: 'tom-z', freq: 130, pan: -0.6 },  // Tom 1 - Low Left (Z)
-            's': { id: 'tom-s', freq: 180, pan: -0.25 }, // Tom 2 - High Left (S)
-            'x': { id: 'tom-x', freq: 320, pan: 0.0 },   // Tom 3 - Spock/Smallest (X)
-            'd': { id: 'tom-d', freq: 200, pan: 0.25 },  // Tom 4 - High Right (D)
-            'c': { id: 'tom-c', freq: 110, pan: 0.6 }    // Tom 5 - Low Right (C)
+            'z': { id: 'tom-z', freq: 110, pan: -0.6 },  // Tom 1 - Low Left (Deepest)
+            's': { id: 'tom-s', freq: 175, pan: -0.25 }, // Tom 2 - High Left
+            'x': { id: 'tom-x', freq: 330, pan: 0.0 },   // Tom 3 - Spock (Smallest, Pop sound)
+            'd': { id: 'tom-d', freq: 196, pan: 0.25 },  // Tom 4 - High Right
+            'c': { id: 'tom-c', freq: 135, pan: 0.6 }    // Tom 5 - Low Right
         };
 
-        // Ganti-ganti stik aktif (kiri / kanan bergantian)
         let activeStick = 'left';
 
-        // Membuka blokir Audio Context (Sangat penting)
+        // Membuat Impulse Response Reverb Sintetis (Membangun Stadium/Gym Room Keren)
+        function createReverbBuffer(duration, decay) {
+            const sampleRate = audioCtx.sampleRate;
+            const len = sampleRate * duration;
+            const buffer = audioCtx.createBuffer(2, len, sampleRate);
+            const left = buffer.getChannelData(0);
+            const right = buffer.getChannelData(1);
+
+            for (let i = 0; i < len; i++) {
+                const exponentialDecay = Math.exp(-i / (sampleRate * decay));
+                // Menghasilkan noise dengan degradasi eksponensial alami untuk simulasi reverb stadion
+                left[i] = (Math.random() * 2 - 1) * exponentialDecay;
+                right[i] = (Math.random() * 2 - 1) * exponentialDecay;
+            }
+            return buffer;
+        }
+
+        // Setup Reverb Environment
+        function updateEnvironment() {
+            if (!audioCtx) return;
+            const env = document.getElementById('reverb-env').value;
+
+            if (env === 'dry') {
+                reverbWetNode.gain.setValueAtTime(0, audioCtx.currentTime);
+                reverbDryNode.gain.setValueAtTime(1, audioCtx.currentTime);
+            } else if (env === 'hall') {
+                reverbNode.buffer = createReverbBuffer(1.0, 0.3); // Reverb Gym Sedang
+                reverbWetNode.gain.setValueAtTime(0.4, audioCtx.currentTime);
+                reverbDryNode.gain.setValueAtTime(1.0, audioCtx.currentTime);
+            } else if (env === 'stadium') {
+                reverbNode.buffer = createReverbBuffer(2.2, 0.65); // Reverb Stadium Megah
+                reverbWetNode.gain.setValueAtTime(0.7, audioCtx.currentTime);
+                reverbDryNode.gain.setValueAtTime(1.0, audioCtx.currentTime);
+            }
+        }
+
+        // Membuka Audio Context
         function unlockAudio() {
             if (!audioCtx) {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 audioCtx = new AudioCtx();
                 
+                // Routing Node Master Volume
                 masterGain = audioCtx.createGain();
                 const initVolume = parseFloat(document.getElementById('master-volume').value);
                 masterGain.gain.setValueAtTime(initVolume, audioCtx.currentTime);
+                
+                // Inisialisasi Stereo Reverb Network
+                reverbNode = audioCtx.createConvolver();
+                reverbDryNode = audioCtx.createGain();
+                reverbWetNode = audioCtx.createGain();
+
+                // Hubungkan rantai audio
+                reverbDryNode.connect(masterGain);
+                reverbNode.connect(reverbWetNode);
+                reverbWetNode.connect(masterGain);
+                
                 masterGain.connect(audioCtx.destination);
+                
+                // Update ke Reverb Stadium
+                updateEnvironment();
             }
             
             if (audioCtx.state === 'suspended') {
                 audioCtx.resume();
             }
 
-            // Sembunyikan banner pembuka
+            // Sembunyikan banner
             const banner = document.getElementById('unlock-banner');
             banner.classList.add('opacity-0');
             setTimeout(() => {
                 banner.style.display = 'none';
-            }, 500);
+            }, 700);
         }
 
-        // Listener pengatur volume slider
+        // Event Listener untuk Update Parameter real-time
         document.getElementById('master-volume').addEventListener('input', (e) => {
             if (!masterGain) return;
             const vol = parseFloat(e.target.value);
@@ -330,12 +491,13 @@
             }
         });
 
-        // Pengatur Tuning Pitch Tinggi/Rendah Nada
         const pitchSlider = document.getElementById('pitch-shift');
         const pitchValEl = document.getElementById('pitch-val');
         pitchSlider.addEventListener('input', (e) => {
-            pitchValEl.textContent = `${parseFloat(e.target.value).toFixed(1)}x`;
+            pitchValEl.textContent = `${parseFloat(e.target.value).toFixed(2)}x`;
         });
+
+        document.getElementById('reverb-env').addEventListener('change', updateEnvironment);
 
         function toggleMute() {
             if (!masterGain) return;
@@ -351,31 +513,37 @@
             }
         }
 
-        // Synthesizer Sintesis Suara Drum Marching Quint Tom Realistis
-        function playSynthesizedTom(frequency, panOffset) {
+        // Synthesizer Sintesis Drum Tenor (Quint) yang Presisi & Realistis
+        function playHighDefinitionTom(frequency, panOffset) {
             if (!audioCtx) return;
 
-            // Integrasikan slider Pitch Shift
             const pitchMultiplier = parseFloat(pitchSlider.value);
             const targetFreq = frequency * pitchMultiplier;
+            const decayControl = parseFloat(document.getElementById('muffle-control').value);
 
-            // 1. Resonansi Tabung Drum Utama (Model Fisik Triangle Wave)
-            const bodyOsc = audioCtx.createOscillator();
-            const bodyGain = audioCtx.createGain();
-            bodyOsc.type = 'triangle';
-            bodyOsc.frequency.setValueAtTime(targetFreq, audioCtx.currentTime);
-            // Karakter pitch drop dramatis saat membran dipukul keras
-            bodyOsc.frequency.exponentialRampToValueAtTime(targetFreq * 0.45, audioCtx.currentTime + 0.22);
+            // 1. FUNDAMENTAL BODY TONE (Triangle Wave untuk resonansi drumhead)
+            const oscBody = audioCtx.createOscillator();
+            const gainBody = audioCtx.createGain();
+            oscBody.type = 'triangle';
+            oscBody.frequency.setValueAtTime(targetFreq, audioCtx.currentTime);
+            // Drop Pitch Cepat (Ciri utama drum marching band saat dipukul keras)
+            oscBody.frequency.exponentialRampToValueAtTime(targetFreq * 0.42, audioCtx.currentTime + 0.18);
 
-            // 2. Karakter "Ring" Ring-Shot Rim Atas (Model Sine Wave Frekuensi Tinggi)
-            const ringOsc = audioCtx.createOscillator();
-            const ringGain = audioCtx.createGain();
-            ringOsc.type = 'sine';
-            ringOsc.frequency.setValueAtTime(targetFreq * 1.6, audioCtx.currentTime);
-            ringOsc.frequency.exponentialRampToValueAtTime(targetFreq * 0.8, audioCtx.currentTime + 0.12);
+            // 2. METALLIC SHELL OVERTONES (Sine Wave frekuensi tinggi untuk simulasi "ping" pinggiran logam)
+            const oscOvertone1 = audioCtx.createOscillator();
+            const gainOvertone1 = audioCtx.createGain();
+            oscOvertone1.type = 'sine';
+            oscOvertone1.frequency.setValueAtTime(targetFreq * 2.15, audioCtx.currentTime);
+            oscOvertone1.frequency.exponentialRampToValueAtTime(targetFreq * 0.85, audioCtx.currentTime + 0.1);
 
-            // 3. Efek Hantaman Ujung Stik Kayu (Attack Transient via White Noise)
-            const bufferSize = audioCtx.sampleRate * 0.02; // 20ms click super pendek
+            const oscOvertone2 = audioCtx.createOscillator();
+            const gainOvertone2 = audioCtx.createGain();
+            oscOvertone2.type = 'sine';
+            oscOvertone2.frequency.setValueAtTime(targetFreq * 3.3, audioCtx.currentTime);
+            oscOvertone2.frequency.exponentialRampToValueAtTime(targetFreq * 1.5, audioCtx.currentTime + 0.08);
+
+            // 3. STICK ATTACK CRACK (White Noise transient untuk memotong sela bising)
+            const bufferSize = audioCtx.sampleRate * 0.015; // 15ms pop super tajam
             const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
             const data = buffer.getChannelData(0);
             for (let i = 0; i < bufferSize; i++) {
@@ -386,47 +554,57 @@
 
             const clickFilter = audioCtx.createBiquadFilter();
             clickFilter.type = 'bandpass';
-            clickFilter.frequency.setValueAtTime(2500, audioCtx.currentTime);
-            clickFilter.Q.setValueAtTime(3, audioCtx.currentTime);
+            clickFilter.frequency.setValueAtTime(2400, audioCtx.currentTime);
+            clickFilter.Q.setValueAtTime(4, audioCtx.currentTime);
 
-            const clickGain = audioCtx.createGain();
+            const gainClick = audioCtx.createGain();
 
-            // 4. Stereo Panning Efek Ruang Nyata
+            // 4. PANNING STEREO
             const panner = audioCtx.createStereoPanner();
             panner.pan.setValueAtTime(panOffset, audioCtx.currentTime);
 
-            // Volume Envelope Pengurangan Suara Alami (Decay)
-            bodyGain.gain.setValueAtTime(1.5, audioCtx.currentTime);
-            bodyGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+            // VOLUME ENVELOPE DENGAN PENGATUR PEREDAM (MUFFLE)
+            const totalDecay = 0.38 * decayControl;
+            gainBody.gain.setValueAtTime(1.8, audioCtx.currentTime);
+            gainBody.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + totalDecay);
 
-            ringGain.gain.setValueAtTime(0.4, audioCtx.currentTime);
-            ringGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+            gainOvertone1.gain.setValueAtTime(0.65, audioCtx.currentTime);
+            gainOvertone1.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (totalDecay * 0.45));
 
-            clickGain.gain.setValueAtTime(0.8, audioCtx.currentTime);
-            clickGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.015);
+            gainOvertone2.gain.setValueAtTime(0.4, audioCtx.currentTime);
+            gainOvertone2.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (totalDecay * 0.25));
 
-            // Routing Audio Nodes
-            bodyOsc.connect(bodyGain);
-            ringOsc.connect(ringGain);
+            gainClick.gain.setValueAtTime(1.5, audioCtx.currentTime);
+            gainClick.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.012);
+
+            // Rantai Hubungan Sintesis
+            oscBody.connect(gainBody);
+            oscOvertone1.connect(gainOvertone1);
+            oscOvertone2.connect(gainOvertone2);
             clickNoise.connect(clickFilter);
-            clickFilter.connect(clickGain);
+            clickFilter.connect(gainClick);
 
-            bodyGain.connect(panner);
-            ringGain.connect(panner);
-            clickGain.connect(panner);
+            gainBody.connect(panner);
+            gainOvertone1.connect(panner);
+            gainOvertone2.connect(panner);
+            gainClick.connect(panner);
 
-            panner.connect(masterGain);
+            // Hubungkan ke output gabungan Reverb
+            panner.connect(reverbDryNode);
+            panner.connect(reverbNode);
 
-            // Mulai & Selesaikan Audio
-            bodyOsc.start();
-            bodyOsc.stop(audioCtx.currentTime + 0.48);
-            ringOsc.start();
-            ringOsc.stop(audioCtx.currentTime + 0.16);
+            // Nyalakan semua sumber gelombang suara secara bersamaan
+            oscBody.start();
+            oscBody.stop(audioCtx.currentTime + totalDecay + 0.05);
+            oscOvertone1.start();
+            oscOvertone1.stop(audioCtx.currentTime + totalDecay + 0.05);
+            oscOvertone2.start();
+            oscOvertone2.stop(audioCtx.currentTime + totalDecay + 0.05);
             clickNoise.start();
             clickNoise.stop(audioCtx.currentTime + 0.02);
         }
 
-        // Menampilkan animasi stik memukul drum secara instan
+        // Animasi Gerakan Stik Drum Virtual Berdasar Pukulan Aktif
         function animateVirtualStick(tomId) {
             const drumEl = document.getElementById(tomId);
             if (!drumEl) return;
@@ -434,62 +612,71 @@
             const rect = drumEl.getBoundingClientRect();
             const parentRect = drumEl.parentElement.getBoundingClientRect();
 
-            // Titik target hantaman tepat di tengah membran drum
             const targetX = rect.left + rect.width / 2 - parentRect.left;
             const targetY = rect.top + rect.height / 2 - parentRect.top;
 
-            // Gunakan stik kiri dan kanan bergantian agar tampak realistis
             const stickId = activeStick === 'left' ? 'stick-left' : 'stick-right';
             const stickEl = document.getElementById(stickId);
             activeStick = activeStick === 'left' ? 'right' : 'left';
 
             if (stickEl) {
-                const rotation = stickId === 'stick-left' ? '-35deg' : '35deg';
+                const rotation = stickId === 'stick-left' ? '-45deg' : '45deg';
                 stickEl.style.transition = 'none';
                 stickEl.style.left = `${targetX + (stickId === 'stick-left' ? -35 : 35)}px`;
-                stickEl.style.top = `${targetY - 140}px`;
+                stickEl.style.top = `${targetY - 145}px`;
                 stickEl.style.transform = `rotate(${rotation}) translate(0, 0)`;
                 stickEl.style.opacity = '1';
 
-                // Trik memicu reflow render ulang di browser
-                void stickEl.offsetWidth;
+                void stickEl.offsetWidth; // Reflow browser render
 
-                // Animasi gerakan pukulan ke arah dalam membran drum
-                stickEl.style.transition = 'transform 0.05s cubic-bezier(0.18, 0.89, 0.32, 1.28), opacity 0.2s ease-out';
-                stickEl.style.transform = `rotate(${stickId === 'stick-left' ? '-10deg' : '10deg'}) translate(${stickId === 'stick-left' ? '20px' : '-20px'}, 60px)`;
+                // Hantaman mendarat tepat pada membran
+                stickEl.style.transition = 'transform 0.04s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.18s ease-out';
+                stickEl.style.transform = `rotate(${stickId === 'stick-left' ? '-5deg' : '5deg'}) translate(${stickId === 'stick-left' ? '15px' : '-15px'}, 65px)`;
                 
                 setTimeout(() => {
                     stickEl.style.opacity = '0';
-                }, 120);
+                }, 140);
             }
+
+            // Tambahkan visual ripple gelombang getaran membran
+            const ripple = document.createElement('div');
+            ripple.classList.add('ripple-effect');
+            ripple.style.width = `${rect.width * 0.8}px`;
+            ripple.style.height = `${rect.width * 0.8}px`;
+            ripple.style.left = `${rect.width * 0.1}px`;
+            ripple.style.top = `${rect.height * 0.1}px`;
+            
+            const head = drumEl.querySelector('.drum-head-3d');
+            head.appendChild(ripple);
+            setTimeout(() => {
+                ripple.remove();
+            }, 150);
         }
 
-        // Master fungsi ketika drum diketuk atau tombol keyboard ditekan
+        // Trigger Pukulan Drum Master
         function triggerTom(key) {
             const config = tomMapping[key];
             if (!config) return;
 
-            // Otomatis aktifkan AudioContext (untuk interaksi sentuh pertama di mobile)
             if (!audioCtx) {
                 unlockAudio();
             }
 
-            playSynthesizedTom(config.freq, config.pan);
+            playHighDefinitionTom(config.freq, config.pan);
             animateVirtualStick(config.id);
 
-            // Efek glow nyala oranye
             const el = document.getElementById(config.id);
             if (el) {
                 el.classList.add('drum-active');
-                setTimeout(() => el.classList.remove('drum-active'), 85);
+                setTimeout(() => el.classList.remove('drum-active'), 80);
             }
         }
 
-        // Event Listener Keyboard Fisik
+        // Listener Keyboard Fisik
         window.addEventListener('keydown', (e) => {
             const key = e.key.toLowerCase();
             if (tomMapping[key]) {
-                if (e.repeat) return; // Cegah suara beruntun saat tombol ditahan lama
+                if (e.repeat) return; // Mencegah feedback gaung bising
                 triggerTom(key);
             }
         });
